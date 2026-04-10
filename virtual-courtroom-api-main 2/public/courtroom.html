@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Courtroom - AI Legal Hearing</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: #333;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      padding: 30px;
+    }
+
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #1e3c72;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #2a5298;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .button-primary {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+    }
+
+    .button-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(42, 82, 152, 0.4);
+    }
+
+    .button-secondary {
+      background: #f0f0f0;
+      color: #1e3c72;
+      border: 2px solid #1e3c72;
+    }
+
+    .button-secondary:hover {
+      background: #1e3c72;
+      color: white;
+    }
+
+    .button-generate {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+      font-size: 16px;
+      padding: 14px 28px;
+    }
+
+    .button-generate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(245, 87, 108, 0.4);
+    }
+
+    .button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .output-section {
+      background: #f9f9f9;
+      border-radius: 8px;
+      padding: 20px;
+      overflow-y: auto;
+      max-height: 600px;
+      border: 2px solid #e0e0e0;
+    }
+
+    .output-section h3 {
+      color: #1e3c72;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+
+    .hearing-text {
+      font-size: 13px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      color: #333;
+    }
+
+    .action-button {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 20px;
+      background: #fff3f5;
+      border: 2px solid #f093fb;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+
+    .action-button p {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 10px;
+    }
+
+    .argument-text {
+      font-size: 13px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      color: #333;
+      background: white;
+      padding: 15px;
+      border-radius: 6px;
+      border-left: 4px solid #f5576c;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #2a5298;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .status {
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 10px 0;
+      font-size: 14px;
+    }
+
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .status.info {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+
+    @media (max-width: 768px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .header h1 {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>⚖️ AI Virtual Courtroom</h1>
+      <p>Simulate legal hearings with AI-powered arguments and precedent research</p>
+    </div>
+
+    <div class="content">
+      <!-- Left Panel: Input Form -->
+      <div class="section">
+        <h2 style="color: #1e3c72; margin-bottom: 15px;">Case Setup</h2>
+
+        <div class="form-group">
+          <label>Judge Name</label>
+          <select id="judge">
+            <option value="">-- Select Judge --</option>
+            <option value="A. K. Patnaik">A. K. Patnaik</option>
+            <option value="Custom">Custom Judge</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="customJudgeGroup" style="display: none;">
+          <label>Judge Name (Custom)</label>
+          <input type="text" id="customJudgeName" placeholder="Enter judge name">
+        </div>
+
+        <div class="form-group">
+          <label>Lawyer Name (Representing)</label>
+          <select id="lawyer">
+            <option value="">-- Select Lawyer --</option>
+            <option value="Marsook Bafaki">Marsook Bafaki</option>
+            <option value="Naveen Goel">Naveen Goel</option>
+            <option value="Surekha Raman">Surekha Raman</option>
+            <option value="Custom">Custom Lawyer</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="customLawyerGroup" style="display: none;">
+          <label>Lawyer Name (Custom)</label>
+          <input type="text" id="customLawyerName" placeholder="Enter lawyer name">
+        </div>
+
+        <div class="form-group">
+          <label>Case Facts</label>
+          <textarea id="caseFacts" placeholder="Describe the case facts, disputes, and legal issues...">A contract dispute between tech companies over software license agreement violations. Our client claims the opposing party breached exclusive usage terms by sublicensing to third parties without permission.</textarea>
+        </div>
+
+        <button class="button button-primary" onclick="startHearing()" style="padding: 14px;">
+          🎭 Start Virtual Hearing
+        </button>
+
+        <div id="hearingStatus"></div>
+      </div>
+
+      <!-- Right Panel: Output -->
+      <div class="section">
+        <h2 style="color: #1e3c72; margin-bottom: 15px;">Hearing Output</h2>
+
+        <div class="output-section" id="hearingOutput" style="display: none;">
+          <h3>Judge's Opening</h3>
+          <div class="hearing-text" id="hearingText"></div>
+        </div>
+
+        <div id="actionPanel" style="display: none;">
+          <div class="action-button">
+            <p id="actionMessage" style="color: #1e3c72; font-weight: 600;"></p>
+            <button class="button button-generate" onclick="generateArgument()">
+              🎯 Generate Winning Argument
+            </button>
+          </div>
+        </div>
+
+        <div id="argumentOutput" style="display: none; margin-top: 20px;">
+          <h3 style="color: #1e3c72; margin-bottom: 10px;">⚖️ Generated Argument</h3>
+          <div class="argument-text" id="argumentText"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Judge selection handler
+    document.getElementById('judge').addEventListener('change', (e) => {
+      document.getElementById('customJudgeGroup').style.display = e.target.value === 'Custom' ? 'flex' : 'none';
+    });
+
+    // Lawyer selection handler
+    document.getElementById('lawyer').addEventListener('change', (e) => {
+      document.getElementById('customLawyerGroup').style.display = e.target.value === 'Custom' ? 'flex' : 'none';
+    });
+
+    async function startHearing() {
+      const judgeSelect = document.getElementById('judge').value;
+      const judge = judgeSelect === 'Custom' ? document.getElementById('customJudgeName').value : judgeSelect;
+      const lawyerSelect = document.getElementById('lawyer').value;
+      const lawyer = lawyerSelect === 'Custom' ? document.getElementById('customLawyerName').value : lawyerSelect;
+      const caseFacts = document.getElementById('caseFacts').value;
+
+      if (!judge || !judge.trim()) {
+        showStatus('Please select or enter a judge name', 'error');
+        return;
+      }
+
+      if (!lawyer || !lawyer.trim()) {
+        showStatus('Please select or enter a lawyer name', 'error');
+        return;
+      }
+
+      if (!caseFacts || !caseFacts.trim()) {
+        showStatus('Please enter case facts', 'error');
+        return;
+      }
+
+      const statusDiv = document.getElementById('hearingStatus');
+      statusDiv.innerHTML = '<div class="status info"><span class="loading"></span>Starting hearing...</div>';
+
+      try {
+        const response = await fetch('/api/court/virtual/hearing', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ judge, lawyer, caseFacts, topK: 5 })
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.details || error.error || 'Failed to start hearing');
+        }
+
+        const data = await response.json();
+
+        // Display hearing
+        document.getElementById('hearingText').textContent = data.hearing;
+        document.getElementById('hearingOutput').style.display = 'block';
+
+        // Show action panel
+        if (data.action_needed) {
+          document.getElementById('actionMessage').textContent = data.action_needed.message;
+          document.getElementById('actionPanel').style.display = 'block';
+          
+          // Store button payload for later use
+          window.argumentPayload = data.action_needed.generate_button.payload;
+        }
+
+        statusDiv.innerHTML = '<div class="status success">✅ Hearing started successfully!</div>';
+      } catch (error) {
+        statusDiv.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+      }
+    }
+
+    async function generateArgument() {
+      if (!window.argumentPayload) {
+        showStatus('Argument payload not found', 'error');
+        return;
+      }
+
+      const actionPanel = document.getElementById('actionPanel');
+      actionPanel.innerHTML = '<div class="status info"><span class="loading"></span>Generating winning argument...</div>';
+
+      try {
+        const response = await fetch('/api/court/arguments/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(window.argumentPayload)
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.details || error.error || 'Failed to generate argument');
+        }
+
+        const data = await response.json();
+
+        // Display argument
+        document.getElementById('argumentText').textContent = data.argument;
+        document.getElementById('argumentOutput').style.display = 'block';
+
+        // Reset action panel
+        actionPanel.style.display = 'none';
+      } catch (error) {
+        actionPanel.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+      }
+    }
+
+    function showStatus(message, type) {
+      const statusDiv = document.getElementById('hearingStatus');
+      statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+    }
+  </script>
+</body>
+</html>
